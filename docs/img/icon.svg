@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Widescreen Time Code: a stopwatch whose ring runs red, lime, blue (the colours of the Widescreen mark) -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1d22"/>
+      <stop offset="1" stop-color="#0a0b0c"/>
+    </linearGradient>
+    <radialGradient id="face" cx="50%" cy="38%" r="65%">
+      <stop offset="0" stop-color="#1c1e23"/>
+      <stop offset="1" stop-color="#0b0c0e"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+
+  <!-- crown and side button -->
+  <rect x="478" y="128" width="68" height="70" rx="10" fill="#d9dadd"/>
+  <rect x="420" y="84" width="184" height="62" rx="26" fill="#f2f2f4"/>
+  <g transform="rotate(45 512 560)">
+    <rect x="486" y="150" width="52" height="64" rx="12" fill="#5aa4ff"/>
+  </g>
+
+  <!-- dial -->
+  <circle cx="512" cy="560" r="306" fill="url(#face)" stroke="#2a2c31" stroke-width="10"/>
+
+  <!-- the ring in three colours -->
+  <g fill="none" stroke-width="58" stroke-linecap="round">
+    <path d="M571.0 225.2 A340 340 0 0 1 831.5 676.3" stroke="#ff5c5c"/>
+    <path d="M772.4 778.6 A340 340 0 0 1 251.6 778.6" stroke="#d6ff6e"/>
+    <path d="M192.5 676.3 A340 340 0 0 1 453.0 225.2" stroke="#5aa4ff"/>
+  </g>
+
+  <!-- ticks at 12, 3, 6, 9 -->
+  <g stroke="#f2f2f4" stroke-width="22" stroke-linecap="round">
+    <line x1="512" y1="290" x2="512" y2="330"/>
+    <line x1="782" y1="560" x2="742" y2="560"/>
+    <line x1="512" y1="830" x2="512" y2="790"/>
+    <line x1="242" y1="560" x2="282" y2="560"/>
+  </g>
+
+  <!-- hand -->
+  <line x1="470.2" y1="609.8" x2="666.3" y2="376.1" stroke="#ffffff" stroke-width="30" stroke-linecap="round"/>
+  <circle cx="512" cy="560" r="40" fill="#ffffff"/>
+  <circle cx="512" cy="560" r="17" fill="#5aa4ff"/>
+</svg>

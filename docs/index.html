@@ -1,0 +1,93 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111214">
+  <title>Widescreen Time Code</title>
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-state="ready" data-mode="up">
+  <div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <div id="app">
+    <header id="titlebar">
+      <div class="seg" id="mode">
+        <button data-mode="up" class="on">COUNT UP</button>
+        <button data-mode="down">COUNTDOWN</button>
+      </div>
+      <label class="fps">FPS
+        <select id="fps"><option>24</option><option selected>25</option><option>30</option></select>
+      </label>
+      <div class="spacer"></div>
+      <div class="brand"><img src="img/logo-mark.png" alt=""><span>TIME CODE</span></div>
+      <button class="ver" id="ver" hidden title="Click to look for a new version"></button>
+      <button class="tb-btn upd" id="btn-update" hidden>UPDATE</button>
+      <button class="tb-btn" id="btn-output" title="Clock alone on a second screen (O)">&#9635; OUTPUT</button>
+      <button class="tb-btn" id="btn-full" title="Full screen (F)">&#10530; FULL SCREEN</button>
+    </header>
+
+    <main id="stage">
+      <section id="digital">
+        <div class="top-row">
+          <input id="event-name" spellcheck="false" placeholder="Event name" maxlength="60">
+        </div>
+
+        <div class="tc" id="tc">
+          <div class="sign" id="sign"></div>
+          <div class="grp hh"><div class="d"></div><div class="d"></div><label>HOURS</label></div>
+          <div class="colon">:</div>
+          <div class="grp mm"><div class="d"></div><div class="d"></div><label>MINUTES</label></div>
+          <div class="colon">:</div>
+          <div class="grp ss"><div class="d"></div><div class="d"></div><label>SECONDS</label></div>
+          <div class="colon small">:</div>
+          <div class="grp ff"><div class="d"></div><div class="d"></div><label>FRAMES</label></div>
+        </div>
+
+        <div class="bar" id="bar"><i id="bar-fill"></i></div>
+
+        <div class="info">
+          <div><label>STARTED AT</label><b id="i-start">--:--:--</b></div>
+          <div><label>TIME OF DAY</label><b id="i-now">--:--:--</b></div>
+          <div id="i-third"><label id="i-third-l">MARKS</label><b id="i-third-v">0</b></div>
+        </div>
+      </section>
+
+      <section id="analog">
+        <canvas id="dial"></canvas>
+      </section>
+    </main>
+
+    <section id="marks">
+      <div class="marks-head">MARKS <span>press M during the show to mark a moment</span></div>
+      <div class="marks-list" id="marks-list"></div>
+    </section>
+
+    <footer id="transport">
+      <button class="big go" id="btn-go"><span class="k">SPACE</span><b id="go-label">START</b></button>
+      <button class="big mark" id="btn-mark"><span class="k">M</span><b>MARK</b></button>
+      <button class="big reset" id="btn-reset"><i class="hold"></i><span class="k">HOLD R</span><b>RESET</b></button>
+      <div class="target" id="target">
+        <label>COUNTDOWN FROM</label>
+        <div class="tin">
+          <input id="t-h" type="number" min="0" max="99" value="0"><span>:</span>
+          <input id="t-m" type="number" min="0" max="59" value="30"><span>:</span>
+          <input id="t-s" type="number" min="0" max="59" value="0">
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="keys">SPACE start / pause &middot; M mark &middot; hold R reset &middot; F full screen &middot; O output</div>
+    </footer>
+  </div>
+
+  <div class="brand-out"><img src="img/logo-mark.png" alt=""><span>TIME CODE</span></div>
+  <div class="toast" id="toast"></div>
+  <script src="guard.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

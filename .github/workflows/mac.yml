@@ -1,0 +1,85 @@
+# Builds the Mac version of Widescreen Time Code for a release that is already published here.
+# It takes the release's own program file (Widescreen-Time-Code-code.asar, the same file the
+# Windows app and every update use), wraps it in an app for both Apple and Intel chips, starts it
+# once to check that it opens, and adds Widescreen-Time-Code-mac.dmg to the release.
+#
+# Started by "npm run release" in the source project. By hand: Actions > Mac > Run workflow.
+# This file is kept in the source project (scripts/github/mac.yml) and copied here by the release script.
+name: Mac
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release to build for, for example v1.1.1'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mac
+  cancel-in-progress: false
+
+jobs:
+  mac:
+    name: Mac (Apple and Intel chips)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch the program file of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY" --pattern Widescreen-Time-Code-code.asar --pattern latest.json --dir rel
+
+      - name: Package one app for both kinds of Mac
+        run: |
+          npm init -y > /dev/null
+          npm install --no-save --no-audit --no-fund @electron/asar@4 @electron/packager@20
+          npx asar extract rel/Widescreen-Time-Code-code.asar app
+          node -e '
+            const latest = require("./rel/latest.json");
+            const pkg = require("./app/package.json");
+            if (pkg.version !== latest.version) throw new Error(`program file is ${pkg.version}, release says ${latest.version}`);
+            import("@electron/packager").then(({ packager }) => packager({
+              dir: "app", name: pkg.productName, executableName: pkg.productName,
+              platform: "darwin", arch: "universal", electronVersion: latest.code.electron,
+              out: "dist", overwrite: true, asar: true, prune: false,
+              icon: "app/assets/icon.icns", appVersion: pkg.version,
+              appBundleId: "com.widescreen.timecode", appCategoryType: "public.app-category.productivity",
+              appCopyright: `© ${new Date().getFullYear()} Widescreen`,
+            })).then((out) => console.log(out.join("\n"))).catch((e) => { console.error(e); process.exit(1); });
+          '
+
+      - name: Sign (ad hoc) and verify
+        run: |
+          APP="dist/Widescreen Time Code-darwin-universal/Widescreen Time Code.app"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          lipo -archs "$APP/Contents/MacOS/Widescreen Time Code"
+
+      - name: Start-up check of the packaged app
+        timeout-minutes: 3
+        run: |
+          APP="dist/Widescreen Time Code-darwin-universal/Widescreen Time Code.app"
+          WS_BOOTCHECK="$PWD/boot-mac.json" WS_USERDATA="$RUNNER_TEMP/ws-boot" "$APP/Contents/MacOS/Widescreen Time Code" || echo "exit code $?"
+          cat boot-mac.json
+          node -e 'const r = require("./boot-mac.json"); if (!r.ok || !r.info || !r.info.ready || r.info.sections !== 4) { console.error("the Mac app did not open properly"); process.exit(1); } console.log("the Mac app opens: ok");'
+
+      - name: Disk image
+        run: |
+          mkdir dmg
+          ditto "dist/Widescreen Time Code-darwin-universal/Widescreen Time Code.app" "dmg/Widescreen Time Code.app"
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "Widescreen Time Code" -srcfolder dmg -ov -format UDZO Widescreen-Time-Code-mac.dmg
+          ls -la Widescreen-Time-Code-mac.dmg
+
+      - name: Add it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ inputs.tag }}" Widescreen-Time-Code-mac.dmg --repo "$GITHUB_REPOSITORY" --clobber
