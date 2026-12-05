@@ -244,10 +244,23 @@ body.output .brand-out { display: flex; }
 
 @media (max-width: 1150px) { .brand span { display: none; } }
 
-/* narrow control window: clock under the numbers (the output always keeps them side by side) */
+/* narrow screens (web version on a tablet or phone): numbers, then a big dial under them, and the
+   page scrolls. The desktop window never gets this narrow; the output keeps them side by side. */
 @media (max-width: 900px) {
-  body:not(.output) #stage { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
-  body:not(.output) .tc { --fs: min(12vw, 13vh); }
-  body:not(.output) #analog { padding: 0 4vw 1vh; }
+  html:not(:has(body.output)), body:not(.output) { overflow-y: auto; height: auto; }
+  body:not(.output) #app { height: auto; min-height: 100vh; }
+  body:not(.output) #stage { grid-template-columns: 1fr; grid-template-rows: auto auto; }
+  body:not(.output) #digital { padding: 3vh 5vw 1vh; }
+  body:not(.output) .tc { --fs: min(13.5vw, 16vh); }
+  body:not(.output) #analog { height: min(92vw, 62vh); padding: 1vh 4vw 2vh; }
+  .brand { display: none; }
+  #titlebar { flex-wrap: wrap; height: auto; min-height: var(--tb); padding-top: 4px; padding-bottom: 4px; }
+  #app { grid-template-rows: auto auto auto auto; }
+  #transport { flex-wrap: wrap; padding: 12px 5vw 14px; }
+  .big { flex: 1 1 100px; width: auto; }
+  .big.go { flex: 2 1 150px; width: auto; }
+  .target { margin-left: 0; }
   .keys { display: none; }
+  #marks { padding-left: 5vw; }
+  .info { flex-wrap: wrap; gap: 14px 6vw; }
 }
